@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Saltlag & Tillagning — Brine Buddy</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--accent:#ff6b6b;--muted:#9aa4b2;--glass:rgba(255,255,255,0.03)}
+    *{box-sizing:border-box;font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    body{margin:0;min-height:100vh;background:linear-gradient(180deg,#071027 0%, #0f1724 60%);color:#e6eef6;display:flex;align-items:center;justify-content:center;padding:28px}
+    .app{width:100%;max-width:980px;border-radius:18px;padding:22px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));box-shadow:0 12px 40px rgba(2,6,23,0.8);backdrop-filter: blur(6px)}
+    .header{display:flex;gap:12px;align-items:center}
+    .logo{width:74px;height:74px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),#ffb86b);font-weight:700;color:#08131a;font-size:22px}
+    h1{margin:0;font-size:20px}
+    p.lead{margin:6px 0 18px;color:var(--muted)}
+    .grid{display:grid;grid-template-columns:1fr 380px;gap:18px}
+    .card{background:var(--card);padding:16px;border-radius:12px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.02)}
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+    input[type=text],input[type=number],select,textarea{width:100%;Padding:10px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit;font-size:15px}
+    .row{display:flex;gap:8px}
+    button.primary{background:linear-gradient(90deg,var(--accent),#ffb86b);border:none;padding:10px 14px;border-radius:10px;color:#08131a;font-weight:700;cursor:pointer}
+    button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:10px 12px;border-radius:10px;color:var(--muted);cursor:pointer}
+    .result{padding:14px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));min-height:160px}
+    .big{font-size:28px;font-weight:800;margin:6px 0}
+    .muted{color:var(--muted);font-size:13px}
+    .fun{margin-top:10px;font-size:13px;color:#cce7ff}
+    .tips{margin-top:10px;font-size:14px}
+    .footer{margin-top:12px;color:var(--muted);font-size:13px}
+    .examples{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .chip{background:var(--glass);padding:8px 10px;border-radius:999px;font-weight:600;color:#dff3ff;border:1px solid rgba(255,255,255,0.02);cursor:pointer}
+    .citation{font-size:12px;color:var(--muted);margin-top:8px}
+    .lammtable{margin-top:12px;border-collapse:collapse;width:100%;font-size:14px}
+    .lammtable th,.lammtable td{padding:8px;border-bottom:1px dashed rgba(255,255,255,0.03);text-align:left}
+    @media(max-width:820px){.grid{grid-template-columns:1fr;}.logo{width:64px;height:64px}}
+  </style>
+</head>
+<body>
+  <main class="app" role="main">
+    <div class="header">
+      <div class="logo">BB</div>
+      <div>
+        <h1>Brine Buddy — Saltlag & Tillagning (uppdaterad med lammdetaljer)</h1>
+        <p class="lead">Skriv in typ av kött och vikt så får du en rekommendation för hur länge det bör ligga i saltlag och hur det bäst tillagas. Nu med flera vanliga lammstyckningsdetaljer.</p>
+      </div>
+    </div>
+
+    <div class="grid" style="margin-top:14px">
+      <div class="card">
+        <label for="meat">Kötttyp (t.ex. kyckling, fläskkotlett, lax, lammkotlett, lammstek)</label>
+        <input id="meat" type="text" placeholder="t.ex. 'hel kyckling', 'fläskkotlett', 'lammkotlett', 'lammlägg'" autocomplete="off" />
+
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <div style="flex:1">
+            <label for="weight">Vikt</label>
+            <input id="weight" type="number" min="0" step="0.01" placeholder="t.ex. 1.6" />
+          </div>
+          <div style="width:110px">
+            <label for="unit">Enhet</label>
+            <select id="unit"><option value="kg">kg</option><option value="g">g</option><option value="lb">lb</option></select>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="primary" id="calc">Beräkna</button>
+          <button class="ghost" id="random">Prova exempel</button>
+          <button class="ghost" id="clear">Rensa</button>
+        </div>
+
+        <div class="fun">💡 Tips: ange gärna styckdetalj för lamm, t.ex. "lammkotlett", "lammlägg", "lammstek", "lammrack" — appen känner nu igen flera lammbitar.</div>
+
+        <div class="examples">
+          <div class="chip" data-ex="hel kyckling|1.8|kg">Hel kyckling 1.8 kg</div>
+          <div class="chip" data-ex="fläskkotlett|0.2|kg">Fläskkotlett 200 g</div>
+          <div class="chip" data-ex="laxfilé|0.4|kg">Laxfilé 400 g</div>
+          <div class="chip" data-ex="kalkon|5|kg">Kalkon 5 kg</div>
+          <div class="chip" data-ex="biff|0.3|kg">Biff 300 g</div>
+          <div class="chip" data-ex="lammkotlett|0.18|kg">Lammkotlett 180 g</div>
+          <div class="chip" data-ex="lammrack|1.2|kg">Lammrack 1.2 kg</div>
+          <div class="chip" data-ex="lammstek|1.6|kg">Lammstek 1.6 kg</div>
+          <div class="chip" data-ex="lammlägg|1.0|kg">Lammlägg 1.0 kg</div>
+          <div class="chip" data-ex="lammbog|1.8|kg">Lammbog 1.8 kg</div>
+        </div>
+
+        <div style="margin-top:12px" class="card">
+          <strong>Snabb överblick: vanliga lammdetaljer</strong>
+          <table class="lammtable" aria-hidden="false">
+            <thead><tr><th>Styckdetalj</th><th>Beskrivning</th><th>Brinetid (ungefär)</th></tr></thead>
+            <tbody>
+              <tr><td>Lammkotlett</td><td>Tunna ben- eller ryggkotletter — snabba att tillaga.</td><td>15–90 minuter (kort dry/wet-brine)</td></tr>
+              <tr><td>Lammrack (kotlettrad)</td><td>Elegant snittyta, passar för roast eller grill.</td><td>1–4 timmar (gärna torrsaltning 1–12 h för smak)</td></tr>
+              <tr><td>Lammstek (benfri eller med ben)</td><td>Större roast, jämn tillagning krävs.</td><td>2–8 timmar (våt- eller torrsaltning beroende på recept)</td></tr>
+              <tr><td>Lammlägg</td><td>Mör, kräver långsam tillagning (stek/konfitering).</td><td>4–24 timmar (längre i kall brine eller kort i kraftig saltlösning)</td></tr>
+              <tr><td>Lammbog</td><td>Bra för långsam ugnsstek eller pulled lamb.</td><td>6–24 timmar (dry-brine eller mild wet-brine)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <aside class="card">
+        <div class="result" id="result">
+          <div class="muted">Resultat visas här — klicka "Beräkna" för att få förslag.</div>
+        </div>
+
+        <div class="tips">
+          <strong>Snabbguide:</strong>
+          <ul style="margin:8px 0 0 18px;color:var(--muted)">
+            <li>Våtsåltning (wet brine) är vanligt för hela fåglar och tjockare stycken.</li>
+            <li>Torrsaltning (dry-brine) går snabbt för tunnare filéer och ger mycket smak.</li>
+            <li>Använd alltid innertemperatur för säkerhet — exempel: kyckling 74°C, lamm kan serveras rosa beroende på cut.</li>
+          </ul>
+        </div>
+
+        <div class="footer">
+          <div class="citation">Källor: sammanställda rekommendationer från mat- och säkerhetsexperter.</div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    // --- dataset: heuristics incl. lammdetaljer ---
+    const rules = [
+      {keys:['hel kyckling','whole chicken','kyckling','chicken whole'], type:'whole_chicken', brine:{min:4, max:12, unit:'hours'}, cook:{method:'Ugnsrostning eller grill. Kontrollera innertemperatur', temp_c:74}},
+      {keys:['kycklinglår','kycklinglår','chicken leg','chicken thigh'], type:'chicken_piece', brine:{min:2, max:6, unit:'hours'}, cook:{method:'Stek eller ugn; kontrollera innertemperatur', temp_c:74}},
+      {keys:['fläskkotlett','pork chop','kotlett'], type:'pork_chop', brine:{min:0.5, max:3, unit:'hours'}, cook:{method:'Stek/baka eller grilla; låt vila 3 min', temp_c:63}},
+      {keys:['fläskfilé','pork tenderloin','fläskfilé'], type:'pork_tenderloin', brine:{min:1, max:6, unit:'hours'}, cook:{method:'Stek snabbt och baka färdig, vila 3 min', temp_c:63}},
+      {keys:['kalkon','turkey','hel kalkon'], type:'turkey', brine:{min_per_kg:2.2, unit:'hours_per_kg', guidance:'vanligt: ~1 h per lb (≈2.2 h per kg)'}, cook:{method:'Ugnsrostning; använd innertemp och vila', temp_c:74}},
+      {keys:['lax','laxfilé','salmon','salmon fillet'], type:'salmon', brine:{min:0.33, max:8, unit:'hours', guidance:'kort (20–30 min) för filéer; 3–8 h för tjockare bitar eller gravning'}, cook:{method:'Stek/grillbaka eller ugn; koka tills fisk är ogenomskinlig', temp_c:63}},
+      {keys:['biff','steak','beef','entrecote','ryggbiff'], type:'beef_steak', brine:{min:0, max:0, unit:'hours'}, cook:{method:'Saltning/dry-brine rekommenderas 1–24 h beroende på cut; tillaga efter önskad rosa grad', temp_c:63}},
+      // lamm
+      {keys:['lammkotlett','lamb chop','lammskotlett'], type:'lamb_chop', brine:{min:0.25, max:1.5, unit:'hours', guidance:'kort brine ofta tillräckligt för tunna kotletter'}, cook:{method:'Stek eller grilla snabbt till önskad rosa grad', temp_c:63}},
+      {keys:['lammrack','rack of lamb','kotlettrad','kotlettrad'], type:'lamb_rack', brine:{min:1, max:6, unit:'hours', guidance:'torrsaltning 1–12 h ger fin yta och smak'}, cook:{method:'Rosta i ugn eller grilla; vila före skivning', temp_c:60}},
+      {keys:['lammstek','lammstek','leg of lamb','lammsstek'], type:'lamb_roast', brine:{min:2, max:8, unit:'hours', guidance:'mellanlång brine för smakgenomslag'}, cook:{method:'Rosta i ugn; använd termometer och vila', temp_c:60}},
+      {keys:['lammlägg','lamb shank','lamsslägg','lammlägg'], type:'lamb_shank', brine:{min:3, max:24, unit:'hours', guidance:'långsamt tillagad bit som tål längre brining för smak'}, cook:{method:'Långsam ugnsstek eller confit; koka tills mört', temp_c:85}},
+      {keys:['lammbog','lamb shoulder','bog'], type:'lamb_shoulder', brine:{min:4, max:24, unit:'hours', guidance:'långsammare cut — bra för pulled/slow roast'}, cook:{method:'Långsam ugnsstek, gärna låg temperatur länge', temp_c:90}},
+    ];
+
+    function normalizeInput(s){return (s||'').toString().toLowerCase().trim();}
+
+    function findRule(meat){
+      const m = normalizeInput(meat);
+      for(const r of rules){
+        for(const k of r.keys){
+          if(k && m.includes(k)) return r;
+        }
+      }
+      // fallback guessers
+      if(m.includes('kyckling')||m.includes('chicken')) return rules.find(r=>r.type==='whole_chicken');
+      if(m.includes('fläsk')||m.includes('pork')) return rules.find(r=>r.type==='pork_chop');
+      if(m.includes('lax')||m.includes('salmon')||m.includes('fish')) return rules.find(r=>r.type==='salmon');
+      if(m.includes('kalkon')||m.includes('turkey')) return rules.find(r=>r.type==='turkey');
+      if(m.includes('biff')||m.includes('beef')||m.includes('steak')) return rules.find(r=>r.type==='beef_steak');
+      if(m.includes('lamm')||m.includes('lamb')){
+        // try to match common lamb words
+        if(m.includes('kotlett')) return rules.find(r=>r.type==='lamb_chop');
+        if(m.includes('rack')||m.includes('kotlettrad')) return rules.find(r=>r.type==='lamb_rack');
+        if(m.includes('stek')||m.includes('leg')) return rules.find(r=>r.type==='lamb_roast');
+        if(m.includes('lägg')||m.includes('shank')) return rules.find(r=>r.type==='lamb_shank');
+        if(m.includes('bog')||m.includes('shoulder')) return rules.find(r=>r.type==='lamb_shoulder');
+        // default lamb
+        return rules.find(r=>r.type==='lamb_roast');
+      }
+      return null;
+    }
+
+    function convertToKg(value,unit){
+      if(!value) return 0;
+      const v = Number(value);
+      if(isNaN(v)) return 0;
+      if(unit==='kg') return v;
+      if(unit==='g') return v/1000;
+      if(unit==='lb') return v*0.45359237;
+      return v;
+    }
+
+    function formatHours(h){
+      if(h<1) return Math.round(h*60) + ' minuter';
+      if(Math.abs(h - Math.round(h))<0.01) return Math.round(h) + ' timmar';
+      return h.toFixed(1) + ' timmar';
+    }
+
+    function calc(){
+      const meat = document.getElementById('meat').value;
+      const w = document.getElementById('weight').value;
+      const unit = document.getElementById('unit').value;
+      const r = findRule(meat);
+      const out = document.getElementById('result');
+      out.innerHTML = '';
+      if(!meat){ out.innerHTML = '<div class="muted">Skriv in vilken typ av kött du vill ha hjälp med.</div>'; return; }
+      if(!r){ out.innerHTML = '<div class="muted">Kunde inte avgöra köttyp — prova skriva t.ex. "hel kyckling", "fläskkotlett" eller "lammkotlett".</div>'; return; }
+
+      const weightKg = convertToKg(w,unit)||0;
+
+      // Brine calculation
+      let brineText = '';
+      if(r.brine.unit === 'hours_per_kg' && r.brine.min_per_kg){
+        const hours = (weightKg * r.brine.min_per_kg);
+        brineText = `Brining: ungefär ${formatHours(hours)}. (${r.brine.guidance || ''})`;
+      } else if(r.brine.min===0 && r.brine.max===0){
+        brineText = 'Brining: inte nödvändigt — torrsaltning eller kryddning rekommenderas. Om du vill dry-brina: 1–24 timmar beroende på snittyta.';
+      } else {
+        // scale brine by weight roughly: thin pieces need less time; thick pieces more
+        const baseKg = 0.2; // referens
+        let minH = r.brine.min;
+        let maxH = r.brine.max || r.brine.min;
+        if(weightKg>0){
+          const factor = Math.min(4, Math.max(0.5, weightKg / baseKg));
+          minH = Math.max(0.05, minH * factor);
+          maxH = Math.max(minH, maxH * factor);
+        }
+        brineText = `Brining: ${formatHours(minH)} – ${formatHours(maxH)} (ungefärlig). ${r.brine.guidance? r.brine.guidance : ''}`;
+      }
+
+      const cook = r.cook;
+      const cookText = `Tillagning: ${cook.method}. Säker innertemperatur (riktvärde): ${cook.temp_c}°C.`;
+
+      // Advice tailored for lamb to mention preferred doneness
+      let lambNote = '';
+      if(r.type && r.type.startsWith('lamb')){
+        lambNote = '<div style="margin-top:8px" class="muted">Observera: lamm uppskattas ofta rosa/medium (≈55–63°C) beroende på styckdetalj. Lammlägg och bog kräver längre tillagning till högre temp för mörhet.</div>';
+      }
+
+      const note = '<div class="muted">Notera: skölj inte alltid bort torrsaltning — torka och laga. Vid våtsåltning, håll brinen kall och följ recept för saltnivå.</div>';
+
+      out.innerHTML = `
+        <div><strong class="big">${(r.type||'Kött').toUpperCase()}</strong></div>
+        <div class="muted">Du angav: <strong>${meat}</strong> ${w?('• '+Number(w)+ ' '+unit):''}</div>
+        <div style="margin-top:8px">${brineText}</div>
+        <div style="margin-top:12px">${cookText}</div>
+        ${lambNote}
+        <div style="margin-top:10px">${note}</div>
+      `;
+    }
+
+    document.getElementById('calc').addEventListener('click',calc);
+    document.getElementById('clear').addEventListener('click',()=>{document.getElementById('meat').value='';document.getElementById('weight').value='';document.getElementById('unit').value='kg';document.getElementById('result').innerHTML='<div class="muted">Resultat visas här — klicka "Beräkna" för att få förslag.</div>'});
+    document.getElementById('random').addEventListener('click',()=>{
+      const chips = document.querySelectorAll('.chip');
+      const pick = chips[Math.floor(Math.random()*chips.length)];
+      const parts = pick.dataset.ex.split('|');
+      document.getElementById('meat').value = parts[0];
+      document.getElementById('weight').value = parts[1];
+      document.getElementById('unit').value = parts[2];
+      calc();
+    });
+
+    document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',e=>{
+      const parts = e.currentTarget.dataset.ex.split('|');
+      document.getElementById('meat').value = parts[0];
+      document.getElementById('weight').value = parts[1];
+      document.getElementById('unit').value = parts[2];
+      calc();
+    }));
+
+    // enter to calculate
+    document.getElementById('meat').addEventListener('keydown',e=>{if(e.key==='Enter') calc();});
+    document.getElementById('weight').addEventListener('keydown',e=>{if(e.key==='Enter') calc();});
+
+  </script>
+</body>
+</html>
